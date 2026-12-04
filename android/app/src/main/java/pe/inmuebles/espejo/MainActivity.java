@@ -70,6 +70,17 @@ public class MainActivity extends BridgeActivity {
         crearAvisoSinConexion();
         crearDeslizarParaRecargar(webView);
 
+        // Los archivos que ofrece la página (por ejemplo fichas en PDF) no se descargaban:
+        // los abrimos con el navegador o el visor del teléfono.
+        webView.setDownloadListener((url, userAgent, contentDisposition, mimetype, contentLength) -> {
+            if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) return;
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (ActivityNotFoundException ignored) {
+                // Sin app para abrirlo: no hacemos nada.
+            }
+        });
+
         getBridge().setWebViewClient(new MapaWebViewClient(getBridge()));
         webView.setWebChromeClient(new ProgresoChromeClient(getBridge()));
 
